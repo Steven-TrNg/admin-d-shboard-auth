@@ -1,0 +1,5 @@
+{
+  "name": "Admin Pro Dashboard",
+  "description": "A comprehensive admin dashboard built with TanStack Router, Query, and shadcn/ui, featuring mock authentication and data visualization.",
+  "requestFramePermissions": []
+}
