@@ -22,7 +22,7 @@ export const Route = createRoute({
     }
 
     const user = auth.getUser();
-    if (user?.role !== 'a06' && user?.role !== 'admin') {
+    if (!auth.isInGroup('Admins')) {
       throw redirect({
         to: '/',
       });
@@ -34,14 +34,14 @@ export const Route = createRoute({
 function AssetsComponent() {
   const user = auth.getUser();
   
-  if (user?.role !== 'a06' && user?.role !== 'admin') {
+  if (!auth.isInGroup('Admins')) {
     return (
       <DashboardLayout title="Assets Inventory">
         <Alert variant="destructive">
           <ShieldAlert className="h-4 w-4" />
           <AlertTitle>Access Denied</AlertTitle>
           <AlertDescription>
-            Only users with the A06 role can access the Assets inventory.
+            Only users in the Admins group can access the Assets inventory.
           </AlertDescription>
         </Alert>
       </DashboardLayout>

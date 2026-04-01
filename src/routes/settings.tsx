@@ -23,7 +23,7 @@ export const Route = createRoute({
     }
 
     const user = auth.getUser();
-    if (user?.role !== 'admin') {
+    if (!auth.isInGroup('Admins')) {
       throw redirect({
         to: '/',
       });
@@ -45,12 +45,12 @@ function SettingsComponent() {
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid gap-2">
-              <Label htmlFor="name">Name</Label>
-              <Input id="name" defaultValue={user?.name} />
+              <Label htmlFor="name">Username</Label>
+              <Input id="name" defaultValue={user?.username} disabled />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="email">Email</Label>
-              <Input id="email" defaultValue={user?.email} disabled />
+              <Label htmlFor="groups">Groups</Label>
+              <Input id="groups" defaultValue={user?.groups?.join(', ') || ''} disabled />
             </div>
             <Button>Save Changes</Button>
           </CardContent>

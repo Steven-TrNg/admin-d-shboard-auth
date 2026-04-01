@@ -23,17 +23,17 @@ export const Route = createRoute({
 
 function LoginComponent() {
   const navigate = useNavigate();
-  const [email, setEmail] = useState('admin@example.com');
-  const [password, setPassword] = useState('password');
+  const [username, setUsername] = useState('admin');
+  const [password, setPassword] = useState('password123');
   const [error, setError] = useState('');
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    const user = await auth.login(email, password);
+    const user = await auth.login(username, password);
     if (user) {
       navigate({ to: '/' });
     } else {
-      setError('Invalid email or password');
+      setError('Invalid username or password');
     }
   };
 
@@ -45,26 +45,24 @@ function LoginComponent() {
           <CardDescription>
             Enter your credentials to access the dashboard.
             <br />
-            <strong>Admin:</strong> admin@example.com / password
+            <strong>Admin:</strong> admin / password123
             <br />
-            <strong>User:</strong> user@example.com / password
+            <strong>User:</strong> jdoe / password123
             <br />
-            <strong>User1:</strong> user1@example.com / password
-            <br />
-            <strong>A06:</strong> a06@example.com / password
+            <strong>HR:</strong> asmith / password123
           </CardDescription>
         </CardHeader>
         <form onSubmit={handleLogin}>
           <CardContent className="grid gap-4">
             <div className="grid gap-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="username">Username</Label>
               <Input
-                id="email"
-                type="email"
-                placeholder="m@example.com"
+                id="username"
+                type="text"
+                placeholder="Enter username"
                 required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
               />
             </div>
             <div className="grid gap-2">

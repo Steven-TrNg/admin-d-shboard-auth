@@ -1,5 +1,5 @@
 {
-  "name": "Admin Pro Dashboard",
-  "description": "A comprehensive admin dashboard built with TanStack Router, Query, and shadcn/ui, featuring mock authentication and data visualization.",
+  "name": "User Access Management",
+  "description": "A system to manage user information, group memberships, and application access permissions grouped by class.",
   "requestFramePermissions": []
 }

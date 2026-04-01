@@ -47,7 +47,7 @@ export function DashboardLayout({ children, title }: DashboardLayoutProps) {
                       </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
-                  {(user?.role === 'a06' || user?.role === 'admin') && (
+                  {auth.isInGroup('Admins') && (
                     <SidebarMenuItem>
                       <SidebarMenuButton asChild tooltip="Assets">
                         <Link to="/inventory/assets" className="flex items-center gap-2">
@@ -73,36 +73,40 @@ export function DashboardLayout({ children, title }: DashboardLayoutProps) {
                       </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
-                  {(user?.role === 'admin' || user?.role === 'user') && (
+                  {auth.isInGroup('Admins') && (
                     <SidebarMenuItem>
-                      <SidebarMenuButton asChild tooltip="Invoices">
-                        <Link to="/invoices" className="flex items-center gap-2">
-                          <FileText className="h-4 w-4" />
-                          <span>Invoices</span>
-                        </Link>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  )}
-                  {(user?.role === 'admin' || user?.role === 'moder') && (
-                    <SidebarMenuItem>
-                      <SidebarMenuButton asChild tooltip="Users">
-                        <Link to="/users" className="flex items-center gap-2">
-                          <Users className="h-4 w-4" />
-                          <span>Users</span>
-                        </Link>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  )}
-                  {user?.role === 'admin' && (
-                    <SidebarMenuItem>
-                      <SidebarMenuButton asChild tooltip="Settings">
-                        <Link to="/settings" className="flex items-center gap-2">
+                      <SidebarMenuButton asChild tooltip="Admin Tools">
+                        <Link to="/admin-tools" className="flex items-center gap-2">
                           <Settings className="h-4 w-4" />
-                          <span>Settings</span>
+                          <span>Admin Tools</span>
                         </Link>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
                   )}
+                  <SidebarMenuItem>
+                    <SidebarMenuButton asChild tooltip="Test Admin">
+                      <Link to="/test/admin" className="flex items-center gap-2">
+                        <Users className="h-4 w-4" />
+                        <span>Test Admin</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton asChild tooltip="Test Jdoe">
+                      <Link to="/test/jdoe" className="flex items-center gap-2">
+                        <Users className="h-4 w-4" />
+                        <span>Test Jdoe</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton asChild tooltip="Test Asmith">
+                      <Link to="/test/asmith" className="flex items-center gap-2">
+                        <Users className="h-4 w-4" />
+                        <span>Test Asmith</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
                 </SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>
@@ -114,18 +118,14 @@ export function DashboardLayout({ children, title }: DashboardLayoutProps) {
                   <DropdownMenuTrigger render={<SidebarMenuButton className="w-full justify-start gap-2" />}>
                     <Avatar className="h-6 w-6">
                       <AvatarImage src={user?.avatar} />
-                      <AvatarFallback>{user?.name?.charAt(0)}</AvatarFallback>
+                      <AvatarFallback>{user?.username?.charAt(0)}</AvatarFallback>
                     </Avatar>
-                    <span className="truncate group-data-[collapsible=icon]:hidden">{user?.name}</span>
+                    <span className="truncate group-data-[collapsible=icon]:hidden">{user?.username}</span>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-56">
                     <DropdownMenuGroup>
-                      <DropdownMenuLabel>My Account</DropdownMenuLabel>
+                      <DropdownMenuLabel>My Account ({user?.groups?.join(', ') || 'No groups'})</DropdownMenuLabel>
                     </DropdownMenuGroup>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem onClick={() => navigate({ to: '/settings' })}>
-                      Settings
-                    </DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem onClick={handleLogout}>
                       <LogOut className="mr-2 h-4 w-4" />
@@ -156,7 +156,7 @@ export function DashboardLayout({ children, title }: DashboardLayoutProps) {
             </div>
           </header>
           <main className="flex-1 p-6">
-            {user?.role === 'admin' && (
+            {auth.isInGroup('Admins') && (
               <div className="mb-6 rounded-lg border bg-muted/50 p-4">
                 <div className="flex items-center justify-between">
                   <div>
@@ -164,8 +164,7 @@ export function DashboardLayout({ children, title }: DashboardLayoutProps) {
                     <p className="text-xs text-muted-foreground">Quick access to administrative tools and system overview.</p>
                   </div>
                   <div className="flex gap-2">
-                    <Button size="sm" variant="outline" onClick={() => navigate({ to: '/users' })}>Manage Users</Button>
-                    <Button size="sm" variant="outline" onClick={() => navigate({ to: '/settings' })}>System Settings</Button>
+                    <Button size="sm" variant="outline" onClick={() => navigate({ to: '/admin-tools' })}>Admin Tools</Button>
                   </div>
                 </div>
               </div>

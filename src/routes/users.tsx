@@ -6,13 +6,14 @@ import { auth } from '@/src/lib/auth';
 import { DashboardLayout } from '@/src/components/layout/DashboardLayout';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { mockUsers as initialUsers, UserData } from '@/src/lib/mock-data';
+import { mockUsers as initialUsers, mockUserInGroup, mockGroups } from '@/src/mockData';
+import { UserInfo, UserInGroup } from '@/src/types';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { 
   DropdownMenu, 
   DropdownMenuContent, 
-  DropdownMenuGroup,
+  DropdownMenuGroup, 
   DropdownMenuItem, 
   DropdownMenuLabel, 
   DropdownMenuSeparator, 
@@ -52,8 +53,7 @@ export const Route = createRoute({
       });
     }
 
-    const user = auth.getUser();
-    if (user?.role !== 'admin' && user?.role !== 'moder') {
+    if (!auth.isInGroup('Admins')) {
       throw redirect({
         to: '/',
       });
@@ -63,67 +63,61 @@ export const Route = createRoute({
 });
 
 function UsersComponent() {
-  const [users, setUsers] = useState<UserData[]>(initialUsers);
+  const [users, setUsers] = useState<UserInfo[]>(initialUsers);
   const [searchTerm, setSearchTerm] = useState('');
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
-  const [currentUser, setCurrentUser] = useState<UserData | null>(null);
-  const [newUser, setNewUser] = useState<Partial<UserData>>({
-    name: '',
-    email: '',
-    role: 'Viewer',
-    status: 'active',
+  const [currentUser, setCurrentUser] = useState<UserInfo | null>(null);
+  const [newUser, setNewUser] = useState<Partial<UserInfo>>({
+    username: '',
+    discripton: '',
+    dept_id: '',
   });
 
   const filteredUsers = users.filter(user => 
-    user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    user.email.toLowerCase().includes(searchTerm.toLowerCase())
+    user.username.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    user.discripton.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   const handleAddUser = () => {
-    if (!newUser.name || !newUser.email) {
+    if (!newUser.username) {
       toast.error('Please fill in all required fields');
       return;
     }
-    const userToAdd: UserData = {
-      id: (users.length + 1).toString(),
-      name: newUser.name,
-      email: newUser.email,
-      role: newUser.role || 'Viewer',
-      status: (newUser.status as any) || 'active',
-      lastActive: 'Never',
+    const userToAdd: UserInfo = {
+      UUID_USER: `u${users.length + 1}`,
+      username: newUser.username,
+      password: 'password123',
+      discripton: newUser.discripton || '',
+      dept_id: newUser.dept_id || 'd1',
+      UPDATE_USER: auth.getUser()?.username || 'system',
+      UPDATE_TIME: new Date().toISOString(),
     };
     setUsers([...users, userToAdd]);
     setIsAddDialogOpen(false);
-    setNewUser({ name: '', email: '', role: 'Viewer', status: 'active' });
+    setNewUser({ username: '', discripton: '', dept_id: '' });
     toast.success('User added successfully');
   };
 
   const handleEditUser = () => {
     if (!currentUser) return;
-    setUsers(users.map(u => u.id === currentUser.id ? currentUser : u));
+    setUsers(users.map(u => u.UUID_USER === currentUser.UUID_USER ? currentUser : u));
     setIsEditDialogOpen(false);
     toast.success('User updated successfully');
   };
 
   const handleDeleteUser = (id: string) => {
-    setUsers(users.filter(u => u.id !== id));
+    setUsers(users.filter(u => u.UUID_USER !== id));
     toast.success('User deleted successfully');
   };
 
-  const toggleUserStatus = (id: string) => {
-    setUsers(users.map(u => {
-      if (u.id === id) {
-        const newStatus = u.status === 'active' ? 'inactive' : 'active';
-        toast.success(`User ${newStatus === 'active' ? 'activated' : 'deactivated'}`);
-        return { ...u, status: newStatus };
-      }
-      return u;
-    }));
-  };
-
-  const handleResetPassword = (email: string) => {
-    toast.success(`Password reset link sent to ${email}`);
+  const getUserGroups = (userId: string) => {
+    return mockUserInGroup
+      .filter(ug => ug.UUID_USER === userId)
+      .map(ug => {
+        const group = mockGroups.find(g => g.UUID_GROUP === ug.UUID_GROUP);
+        return group?.group_name || 'Unknown';
+      });
   };
 
   return (
@@ -148,44 +142,36 @@ function UsersComponent() {
               <DialogHeader>
                 <DialogTitle>Add New User</DialogTitle>
                 <DialogDescription>
-                  Create a new user account and assign a role.
+                  Create a new user account.
                 </DialogDescription>
               </DialogHeader>
               <div className="grid gap-4 py-4">
                 <div className="grid gap-2">
-                  <Label htmlFor="name">Full Name</Label>
+                  <Label htmlFor="username">Username</Label>
                   <Input 
-                    id="name" 
-                    placeholder="John Doe" 
-                    value={newUser.name || ""} 
-                    onChange={(e) => setNewUser({...newUser, name: e.target.value})}
+                    id="username" 
+                    placeholder="jdoe" 
+                    value={newUser.username || ""} 
+                    onChange={(e) => setNewUser({...newUser, username: e.target.value})}
                   />
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="email">Email</Label>
+                  <Label htmlFor="discripton">Description</Label>
                   <Input 
-                    id="email" 
-                    type="email" 
-                    placeholder="john@example.com" 
-                    value={newUser.email || ""} 
-                    onChange={(e) => setNewUser({...newUser, email: e.target.value})}
+                    id="discripton" 
+                    placeholder="Developer" 
+                    value={newUser.discripton || ""} 
+                    onChange={(e) => setNewUser({...newUser, discripton: e.target.value})}
                   />
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="role">Role</Label>
-                  <Select 
-                    value={newUser.role || ""} 
-                    onValueChange={(value) => setNewUser({...newUser, role: value || undefined})}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select role" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="Admin">Admin</SelectItem>
-                      <SelectItem value="Editor">Editor</SelectItem>
-                      <SelectItem value="Viewer">Viewer</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <Label htmlFor="dept_id">Department ID</Label>
+                  <Input 
+                    id="dept_id" 
+                    placeholder="d1" 
+                    value={newUser.dept_id || ""} 
+                    onChange={(e) => setNewUser({...newUser, dept_id: e.target.value})}
+                  />
                 </div>
               </div>
               <DialogFooter>
@@ -200,31 +186,31 @@ function UsersComponent() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Name</TableHead>
-                <TableHead>Email</TableHead>
-                <TableHead>Role</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Last Active</TableHead>
+                <TableHead>Username</TableHead>
+                <TableHead>Description</TableHead>
+                <TableHead>Department</TableHead>
+                <TableHead>Groups</TableHead>
+                <TableHead>Last Updated</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {filteredUsers.length > 0 ? (
                 filteredUsers.map((user) => (
-                  <TableRow key={user.id}>
-                    <TableCell className="font-medium">{user.name}</TableCell>
-                    <TableCell>{user.email}</TableCell>
+                  <TableRow key={user.UUID_USER}>
+                    <TableCell className="font-medium">{user.username}</TableCell>
+                    <TableCell>{user.discripton}</TableCell>
+                    <TableCell>{user.dept_id}</TableCell>
                     <TableCell>
-                      <Badge variant={user.role === 'Admin' ? 'default' : 'secondary'}>
-                        {user.role}
-                      </Badge>
+                      <div className="flex flex-wrap gap-1">
+                        {getUserGroups(user.UUID_USER).map(group => (
+                          <Badge key={group} variant="secondary">
+                            {group}
+                          </Badge>
+                        ))}
+                      </div>
                     </TableCell>
-                    <TableCell>
-                      <Badge variant={user.status === 'active' ? 'default' : user.status === 'inactive' ? 'secondary' : 'outline'}>
-                        {user.status}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>{user.lastActive}</TableCell>
+                    <TableCell className="text-xs text-muted-foreground">{user.UPDATE_TIME}</TableCell>
                     <TableCell className="text-right">
                       <DropdownMenu>
                         <DropdownMenuTrigger render={
@@ -243,20 +229,7 @@ function UsersComponent() {
                               <Edit className="mr-2 h-4 w-4" />
                               Edit Details
                             </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => toggleUserStatus(user.id)}>
-                              {user.status === 'active' ? (
-                                <>
-                                  <UserX className="mr-2 h-4 w-4" />
-                                  Deactivate
-                                </>
-                              ) : (
-                                <>
-                                  <UserCheck className="mr-2 h-4 w-4" />
-                                  Activate
-                                </>
-                              )}
-                            </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => handleResetPassword(user.email)}>
+                            <DropdownMenuItem onClick={() => toast.success(`Password reset link sent to ${user.username}`)}>
                               <Key className="mr-2 h-4 w-4" />
                               Reset Password
                             </DropdownMenuItem>
@@ -264,7 +237,7 @@ function UsersComponent() {
                           <DropdownMenuSeparator />
                           <DropdownMenuItem 
                             className="text-destructive focus:text-destructive"
-                            onClick={() => handleDeleteUser(user.id)}
+                            onClick={() => handleDeleteUser(user.UUID_USER)}
                           >
                             <Trash2 className="mr-2 h-4 w-4" />
                             Delete User
@@ -292,43 +265,34 @@ function UsersComponent() {
           <DialogHeader>
             <DialogTitle>Edit User</DialogTitle>
             <DialogDescription>
-              Update user information and role.
+              Update user information.
             </DialogDescription>
           </DialogHeader>
           {currentUser && (
             <div className="grid gap-4 py-4">
               <div className="grid gap-2">
-                <Label htmlFor="edit-name">Full Name</Label>
+                <Label htmlFor="edit-username">Username</Label>
                 <Input 
-                  id="edit-name" 
-                  value={currentUser.name}
-                  onChange={(e) => currentUser && setCurrentUser({...currentUser, name: e.target.value})}
+                  id="edit-username" 
+                  value={currentUser.username}
+                  onChange={(e) => currentUser && setCurrentUser({...currentUser, username: e.target.value})}
                 />
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="edit-email">Email</Label>
+                <Label htmlFor="edit-discripton">Description</Label>
                 <Input 
-                  id="edit-email" 
-                  type="email" 
-                  value={currentUser.email}
-                  onChange={(e) => currentUser && setCurrentUser({...currentUser, email: e.target.value})}
+                  id="edit-discripton" 
+                  value={currentUser.discripton}
+                  onChange={(e) => currentUser && setCurrentUser({...currentUser, discripton: e.target.value})}
                 />
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="edit-role">Role</Label>
-                <Select 
-                  value={currentUser.role} 
-                  onValueChange={(value) => currentUser && setCurrentUser({...currentUser, role: value || ""})}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select role" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Admin">Admin</SelectItem>
-                    <SelectItem value="Editor">Editor</SelectItem>
-                    <SelectItem value="Viewer">Viewer</SelectItem>
-                  </SelectContent>
-                </Select>
+                <Label htmlFor="edit-dept">Department ID</Label>
+                <Input 
+                  id="edit-dept" 
+                  value={currentUser.dept_id}
+                  onChange={(e) => currentUser && setCurrentUser({...currentUser, dept_id: e.target.value})}
+                />
               </div>
             </div>
           )}

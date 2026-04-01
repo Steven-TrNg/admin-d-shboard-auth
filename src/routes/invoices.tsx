@@ -33,12 +33,7 @@ export const Route = createRoute({
     }
 
     const user = auth.getUser();
-    // user and admin can see link and access link, user1 can't
-    if (user?.role === 'user1') {
-      throw redirect({
-        to: '/',
-      });
-    }
+    // Invoices are accessible to all authenticated users for now
   },
   component: InvoicesComponent,
 });

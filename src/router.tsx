@@ -8,6 +8,10 @@ import { Route as settingsRoute } from './routes/settings';
 import { Route as invoicesRoute } from './routes/invoices';
 import { Route as licensesRoute } from './routes/inventory/licenses';
 import { Route as assetsRoute } from './routes/inventory/assets';
+import { Route as adminToolsRoute } from './routes/admin-tools';
+import { Route as testAdminRoute } from './routes/test/admin';
+import { Route as testJdoeRoute } from './routes/test/jdoe';
+import { Route as testAsmithRoute } from './routes/test/asmith';
 import { Route as notFoundRoute } from './routes/not-found';
 
 const routeTree = rootRoute.addChildren([
@@ -18,6 +22,10 @@ const routeTree = rootRoute.addChildren([
   invoicesRoute,
   licensesRoute,
   assetsRoute,
+  adminToolsRoute,
+  testAdminRoute,
+  testJdoeRoute,
+  testAsmithRoute,
   notFoundRoute,
 ]);
 
