@@ -18,6 +18,7 @@ export const Route = createRoute({
   path: '/admin-tools',
   beforeLoad: () => {
     if (!auth.isAuthenticated() || !auth.isInGroup('Admins')) {
+      // @ts-ignore
       throw redirect({ to: '/' });
     }
   },

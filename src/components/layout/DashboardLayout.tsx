@@ -1,6 +1,6 @@
 
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarTrigger, SidebarInset, SidebarGroup, SidebarGroupContent, SidebarGroupLabel } from '@/components/ui/sidebar';
-import { LayoutDashboard, Users, Settings, LogOut, Search, Bell, FileText, Key, Package, Database, Code, CreditCard, UserPlus, Activity } from 'lucide-react';
+import { LayoutDashboard, Users, Settings, LogOut, Search, Bell, FileText, Key, Package, Database, Code, CreditCard, UserPlus, Activity, Shield, Layout } from 'lucide-react';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { auth } from '@/src/lib/auth';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -125,6 +125,40 @@ export function DashboardLayout({ children, title }: DashboardLayoutProps) {
                 </SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>
+
+            {auth.isInGroup('Admins') && (
+              <SidebarGroup>
+                <SidebarGroupLabel>Administration</SidebarGroupLabel>
+                <SidebarGroupContent>
+                  <SidebarMenu>
+                    <SidebarMenuItem>
+                      <SidebarMenuButton asChild tooltip="Activity Logs">
+                        <Link to="/logs" className="flex items-center gap-2">
+                          <Activity className="h-4 w-4" />
+                          <span>Activity Logs</span>
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                    <SidebarMenuItem>
+                      <SidebarMenuButton asChild tooltip="Groups Management">
+                        <Link to="/groups" className="flex items-center gap-2">
+                          <Shield className="h-4 w-4" />
+                          <span>Groups Management</span>
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                    <SidebarMenuItem>
+                      <SidebarMenuButton asChild tooltip="Pages Management">
+                        <Link to="/pages" className="flex items-center gap-2">
+                          <Layout className="h-4 w-4" />
+                          <span>Pages Management</span>
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  </SidebarMenu>
+                </SidebarGroupContent>
+              </SidebarGroup>
+            )}
           </SidebarContent>
           <SidebarFooter className="border-t p-4">
             <SidebarMenu>
@@ -180,6 +214,9 @@ export function DashboardLayout({ children, title }: DashboardLayoutProps) {
                   </div>
                   <div className="flex gap-2">
                     <Button size="sm" variant="outline" onClick={() => navigate({ to: '/admin-tools' })}>Admin Tools</Button>
+                    <Button size="sm" variant="outline" onClick={() => navigate({ to: '/logs' })}>Activity Logs</Button>
+                    <Button size="sm" variant="outline" onClick={() => navigate({ to: '/groups' })}>Groups Management</Button>
+                    <Button size="sm" variant="outline" onClick={() => navigate({ to: '/pages' })}>Pages Management</Button>
                   </div>
                 </div>
               </div>

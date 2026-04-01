@@ -1,5 +1,5 @@
 
-import { UserInfo, UserInGroup, AppInfo, GroupInfo, GroupApp } from '../types';
+import { UserInfo, UserInGroup, AppInfo, GroupInfo, GroupApp, UserActivityLog } from '../types';
 
 export interface DashboardStats {
   totalRevenue: number;
@@ -137,14 +137,15 @@ export const user_in_group: UserInGroup[] = [
 ];
 
 export const app_info: AppInfo[] = [
-  { UUID_APP: 'a1', App_name: 'User Management', app_route: '/users', app_class: 'System' },
-  { UUID_APP: 'a2', App_name: 'Group Management', app_route: '/groups', app_class: 'System' },
-  { UUID_APP: 'a3', App_name: 'Code Editor', app_route: '/editor', app_class: 'DevTools' },
-  { UUID_APP: 'a4', App_name: 'Database Explorer', app_route: '/db', app_class: 'DevTools' },
-  { UUID_APP: 'a5', App_name: 'Payroll', app_route: '/payroll', app_class: 'HR' },
-  { UUID_APP: 'a6', App_name: 'Recruitment', app_route: '/recruitment', app_class: 'HR' },
-  { UUID_APP: 'a7', App_name: 'Logs Viewer', app_route: '/logs', app_class: 'System' },
-  { UUID_APP: 'a8', App_name: 'Financial Reports', app_route: '/finance', app_class: 'Finance' },
+  { UUID_APP: 'a0', App_name: 'Dashboard', app_route: '/', app_class: 'System', is_active: true },
+  { UUID_APP: 'a1', App_name: 'User Management', app_route: '/users', app_class: 'System', is_active: true },
+  { UUID_APP: 'a2', App_name: 'Group Management', app_route: '/groups', app_class: 'System', is_active: true },
+  { UUID_APP: 'a3', App_name: 'Code Editor', app_route: '/editor', app_class: 'DevTools', is_active: true },
+  { UUID_APP: 'a4', App_name: 'Database Explorer', app_route: '/db', app_class: 'DevTools', is_active: true },
+  { UUID_APP: 'a5', App_name: 'Payroll', app_route: '/payroll', app_class: 'HR', is_active: true },
+  { UUID_APP: 'a6', App_name: 'Recruitment', app_route: '/recruitment', app_class: 'HR', is_active: true },
+  { UUID_APP: 'a7', App_name: 'Logs Viewer', app_route: '/logs', app_class: 'System', is_active: true },
+  { UUID_APP: 'a8', App_name: 'Financial Reports', app_route: '/finance', app_class: 'Finance', is_active: true },
 ];
 
 export const Group_app: GroupApp[] = [
@@ -185,4 +186,52 @@ export const mockChartData = [
   { name: 'Oct', total: Math.floor(Math.random() * 5000) + 1000 },
   { name: 'Nov', total: Math.floor(Math.random() * 5000) + 1000 },
   { name: 'Dec', total: Math.floor(Math.random() * 5000) + 1000 },
+];
+
+export const user_activity_logs: UserActivityLog[] = [
+  {
+    UUID_LOG: 'l1',
+    UUID_USER: 'u1',
+    username: 'admin',
+    action: 'Login',
+    details: 'User logged in successfully',
+    timestamp: '2026-03-31 09:00:00',
+    ip_address: '192.168.1.1'
+  },
+  {
+    UUID_LOG: 'l2',
+    UUID_USER: 'u2',
+    username: 'jdoe',
+    action: 'Login',
+    details: 'User logged in successfully',
+    timestamp: '2026-03-31 11:00:00',
+    ip_address: '192.168.1.2'
+  },
+  {
+    UUID_LOG: 'l3',
+    UUID_USER: 'u1',
+    username: 'admin',
+    action: 'User Update',
+    details: 'Updated user jdoe details',
+    timestamp: '2026-03-31 11:05:00',
+    ip_address: '192.168.1.1'
+  },
+  {
+    UUID_LOG: 'l4',
+    UUID_USER: 'u3',
+    username: 'asmith',
+    action: 'Login',
+    details: 'User logged in successfully',
+    timestamp: '2026-03-31 12:00:00',
+    ip_address: '192.168.1.3'
+  },
+  {
+    UUID_LOG: 'l5',
+    UUID_USER: 'u1',
+    username: 'admin',
+    action: 'Logout',
+    details: 'User logged out',
+    timestamp: '2026-03-31 17:00:00',
+    ip_address: '192.168.1.1'
+  }
 ];

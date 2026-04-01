@@ -10,6 +10,7 @@ export const Route = createRoute({
   beforeLoad: ({ location }) => {
     if (!auth.isAuthenticated()) {
       throw redirect({
+        // @ts-ignore
         to: '/login',
         search: {
           redirect: location.href,

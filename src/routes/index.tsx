@@ -15,16 +15,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 export const Route = createRoute({
   getParentRoute: () => rootRoute,
   path: '/',
-  beforeLoad: ({ location }) => {
-    if (!auth.isAuthenticated()) {
-      throw redirect({
-        to: '/login',
-        search: {
-          redirect: location.href,
-        },
-      });
-    }
-  },
   component: DashboardComponent,
 });
 
@@ -84,10 +74,20 @@ function DashboardComponent() {
       .map((ga) => ga.UUID_app);
 
     const uniqueAppIds = Array.from(new Set(appIds));
-    const userApps = mockApps.filter((app) => uniqueAppIds.includes(app.UUID_APP));
+    const userApps = mockApps.filter((app) => uniqueAppIds.includes(app.UUID_APP) && app.is_active !== false);
+
+    // Deduplicate by app_route (link)
+    const uniqueRoutes = new Set<string>();
+    const deduplicatedApps: AppInfo[] = [];
+    userApps.forEach((app) => {
+      if (!uniqueRoutes.has(app.app_route)) {
+        uniqueRoutes.add(app.app_route);
+        deduplicatedApps.push(app);
+      }
+    });
 
     const groupedApps: Record<string, AppInfo[]> = {};
-    userApps.forEach((app) => {
+    deduplicatedApps.forEach((app) => {
       if (!groupedApps[app.app_class]) {
         groupedApps[app.app_class] = [];
       }

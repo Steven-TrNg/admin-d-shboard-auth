@@ -21,6 +21,7 @@ export interface AppInfo {
   App_name: string;
   app_route: string;
   app_class: string;
+  is_active?: boolean;
 }
 
 export interface GroupInfo {
@@ -34,4 +35,14 @@ export interface GroupInfo {
 export interface GroupApp {
   UUID_GROUP: string;
   UUID_app: string;
+}
+
+export interface UserActivityLog {
+  UUID_LOG: string;
+  UUID_USER: string;
+  username: string;
+  action: string;
+  details: string;
+  timestamp: string;
+  ip_address?: string;
 }

@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 
 export const Route = createRoute({
   getParentRoute: () => rootRoute,
-  path: '*',
+  path: '/not-found',
   component: NotFoundComponent,
 });
 
