@@ -1,21 +1,50 @@
 
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarTrigger, SidebarInset, SidebarGroup, SidebarGroupContent, SidebarGroupLabel } from '@/components/ui/sidebar';
-import { LayoutDashboard, Users, Settings, LogOut, Search, Bell, FileText, Key, Package } from 'lucide-react';
+import { LayoutDashboard, Users, Settings, LogOut, Search, Bell, FileText, Key, Package, Database, Code, CreditCard, UserPlus, Activity } from 'lucide-react';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { auth } from '@/src/lib/auth';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { useMemo } from 'react';
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
   title: string;
 }
 
+// Icon mapping based on app name or class
+const getIcon = (name: string) => {
+  const n = name.toLowerCase();
+  if (n.includes('user')) return <Users className="h-4 w-4" />;
+  if (n.includes('group')) return <Users className="h-4 w-4" />;
+  if (n.includes('code') || n.includes('editor')) return <Code className="h-4 w-4" />;
+  if (n.includes('database') || n.includes('db')) return <Database className="h-4 w-4" />;
+  if (n.includes('payroll') || n.includes('finance')) return <CreditCard className="h-4 w-4" />;
+  if (n.includes('recruitment')) return <UserPlus className="h-4 w-4" />;
+  if (n.includes('log')) return <Activity className="h-4 w-4" />;
+  if (n.includes('license')) return <Key className="h-4 w-4" />;
+  if (n.includes('asset')) return <Package className="h-4 w-4" />;
+  return <FileText className="h-4 w-4" />;
+};
+
 export function DashboardLayout({ children, title }: DashboardLayoutProps) {
   const navigate = useNavigate();
   const user = auth.getUser();
+  const allowedApps = useMemo(() => auth.getUserApps(), [user?.id]);
+
+  // Group apps by app_class
+  const groupedApps = useMemo(() => {
+    const groups: Record<string, typeof allowedApps> = {};
+    allowedApps.forEach(app => {
+      if (!groups[app.app_class]) {
+        groups[app.app_class] = [];
+      }
+      groups[app.app_class].push(app);
+    });
+    return groups;
+  }, [allowedApps]);
 
   const handleLogout = () => {
     auth.logout();
@@ -36,7 +65,43 @@ export function DashboardLayout({ children, title }: DashboardLayoutProps) {
           </SidebarHeader>
           <SidebarContent>
             <SidebarGroup>
-              <SidebarGroupLabel>Inventory</SidebarGroupLabel>
+              <SidebarGroupLabel>General</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton asChild tooltip="Dashboard">
+                      <Link to="/" className="flex items-center gap-2">
+                        <LayoutDashboard className="h-4 w-4" />
+                        <span>Dashboard</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+
+            {Object.entries(groupedApps).map(([className, apps]) => (
+              <SidebarGroup key={className}>
+                <SidebarGroupLabel>{className}</SidebarGroupLabel>
+                <SidebarGroupContent>
+                  <SidebarMenu>
+                    {apps.map(app => (
+                      <SidebarMenuItem key={app.UUID_APP}>
+                        <SidebarMenuButton asChild tooltip={app.App_name}>
+                          <Link to={app.app_route as any} className="flex items-center gap-2">
+                            {getIcon(app.App_name)}
+                            <span>{app.App_name}</span>
+                          </Link>
+                        </SidebarMenuButton>
+                      </SidebarMenuItem>
+                    ))}
+                  </SidebarMenu>
+                </SidebarGroupContent>
+              </SidebarGroup>
+            ))}
+
+            <SidebarGroup>
+              <SidebarGroupLabel>Inventory (Static)</SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>
                   <SidebarMenuItem>
@@ -57,56 +122,6 @@ export function DashboardLayout({ children, title }: DashboardLayoutProps) {
                       </SidebarMenuButton>
                     </SidebarMenuItem>
                   )}
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
-
-            <SidebarGroup>
-              <SidebarGroupLabel>Settings</SidebarGroupLabel>
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton asChild tooltip="Dashboard">
-                      <Link to="/" className="flex items-center gap-2">
-                        <LayoutDashboard className="h-4 w-4" />
-                        <span>Dashboard</span>
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                  {auth.isInGroup('Admins') && (
-                    <SidebarMenuItem>
-                      <SidebarMenuButton asChild tooltip="Admin Tools">
-                        <Link to="/admin-tools" className="flex items-center gap-2">
-                          <Settings className="h-4 w-4" />
-                          <span>Admin Tools</span>
-                        </Link>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  )}
-                  <SidebarMenuItem>
-                    <SidebarMenuButton asChild tooltip="Test Admin">
-                      <Link to="/test/admin" className="flex items-center gap-2">
-                        <Users className="h-4 w-4" />
-                        <span>Test Admin</span>
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton asChild tooltip="Test Jdoe">
-                      <Link to="/test/jdoe" className="flex items-center gap-2">
-                        <Users className="h-4 w-4" />
-                        <span>Test Jdoe</span>
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton asChild tooltip="Test Asmith">
-                      <Link to="/test/asmith" className="flex items-center gap-2">
-                        <Users className="h-4 w-4" />
-                        <span>Test Asmith</span>
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
                 </SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>

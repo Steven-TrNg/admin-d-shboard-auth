@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Plus, LayoutGrid, Users } from 'lucide-react';
-import { mockApps, mockGroups } from '@/src/mockData';
+import { app_info as mockApps, Group_info as mockGroups } from '@/src/lib/mock-data';
 import { AppInfo, GroupInfo } from '@/src/types';
 
 import { toast } from 'sonner';

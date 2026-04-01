@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Search, User, Shield, LayoutGrid, ExternalLink, Plus, Trash2 } from 'lucide-react';
-import { mockUsers, mockUserInGroup, mockGroups, mockApps, mockGroupApp } from '@/src/mockData';
+import { user_info as mockUsers, user_in_group as mockUserInGroup, Group_info as mockGroups, app_info as mockApps, Group_app as mockGroupApp } from '@/src/lib/mock-data';
 import { UserInfo, AppInfo, UserInGroup } from '@/src/types';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 

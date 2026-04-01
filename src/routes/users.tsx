@@ -6,7 +6,7 @@ import { auth } from '@/src/lib/auth';
 import { DashboardLayout } from '@/src/components/layout/DashboardLayout';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { mockUsers as initialUsers, mockUserInGroup, mockGroups } from '@/src/mockData';
+import { user_info as initialUsers, user_in_group as mockUserInGroup, Group_info as mockGroups } from '@/src/lib/mock-data';
 import { UserInfo, UserInGroup } from '@/src/types';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
