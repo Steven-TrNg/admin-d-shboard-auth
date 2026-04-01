@@ -36,7 +36,7 @@ function TestAdminComponent() {
               </div>
               <div>
                 <p className="font-bold">Current User: {user?.username}</p>
-                <p className="text-sm text-muted-foreground">Groups: {user?.groups.join(', ')}</p>
+                <p className="text-sm text-muted-foreground">Groups: {user?.groups?.join(', ') || 'No groups'}</p>
               </div>
             </div>
             
